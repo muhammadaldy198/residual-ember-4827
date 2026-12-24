@@ -34,6 +34,7 @@ RELAX_DROP = -0.025
 MIN_SENT = 5
 
 closes = {}
+ranges = {}
 opened = {}
 sent_orders = 0
 peak_equity = 0
@@ -94,8 +95,13 @@ def entry_candidates(state):
         last_up = history[-1] / history[-2] - 1.0
         residual = history[-1] / history[-7] - 1.0 - basket
         washout = drawdown_from_high(symbol)
-        capitulated = residual <= RESIDUAL_DROP and last_up >= CONFIRM_UP
-        washed = washout <= WASHOUT_DROP and last_up >= CONFIRM_UP
+        high, low = ranges[symbol][-1]
+        close_location = (history[-1] - low) / (high - low) if high > low else 0.5
+        buyers_closed_strong = close_location >= 0.6
+        capitulated = (
+            residual <= RESIDUAL_DROP and last_up >= CONFIRM_UP and buyers_closed_strong
+        )
+        washed = washout <= WASHOUT_DROP and last_up >= CONFIRM_UP and buyers_closed_strong
         relaxed = (
             state.seq >= RELAX_BAR
             and sent_orders < MIN_SENT
@@ -120,6 +126,7 @@ def on_batch(state, batch):
     global sent_orders, peak_equity, halted
     for bar in batch["bars"]:
         closes.setdefault(bar["symbol"], []).append(int(bar["c"]))
+        ranges.setdefault(bar["symbol"], []).append((int(bar["h"]), int(bar["l"])))
     if state.warming_up:
         return []
     peak_equity = max(peak_equity, state.equity)
