@@ -21,13 +21,13 @@ import makefun_bars
 
 SLOT_FRACTION = 0.247
 MAX_POSITIONS = 4
-BANK_RETURN = 0.03
-STOP_RETURN = -0.05
-MAX_HOLD_BARS = 60
+BANK_RETURN = 0.035
+STOP_RETURN = -0.07
+MAX_HOLD_BARS = 96
 BRAKE_DRAWDOWN = 0.12
 RESIDUAL_DROP = -0.02
 WASHOUT_DROP = -0.07
-CONFIRM_UP = 0.005
+CONFIRM_UP = 0.003
 RELAX_BAR = 40
 FORCE_BAR = 56
 RELAX_DROP = -0.025
@@ -97,7 +97,7 @@ def entry_candidates(state):
         washout = drawdown_from_high(symbol)
         high, low = ranges[symbol][-1]
         close_location = (history[-1] - low) / (high - low) if high > low else 0.5
-        buyers_closed_strong = close_location >= 0.6
+        buyers_closed_strong = close_location >= 0.5
         capitulated = (
             residual <= RESIDUAL_DROP and last_up >= CONFIRM_UP and buyers_closed_strong
         )
